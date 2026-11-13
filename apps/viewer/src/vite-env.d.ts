@@ -20,6 +20,11 @@ interface ImportMetaEnv {
   readonly VITE_LLM_FILE_ATTACHMENT_MODELS?: string;
   /** Build-time default Cesium ion access token */
   readonly VITE_CESIUM_ION_TOKEN?: string;
+  /** Firebase web config for review links (lib/share/firebase.ts); unset = feature off */
+  readonly VITE_FIREBASE_API_KEY?: string;
+  readonly VITE_FIREBASE_APP_ID?: string;
+  readonly VITE_FIREBASE_PROJECT_ID?: string;
+  readonly VITE_FIREBASE_AUTH_DOMAIN?: string;
   /** PostHog project API key — analytics are disabled when unset */
   readonly VITE_POSTHOG_KEY?: string;
   /** PostHog ingestion host — analytics are disabled when unset */

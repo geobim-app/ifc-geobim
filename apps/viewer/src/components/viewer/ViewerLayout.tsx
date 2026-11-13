@@ -35,6 +35,7 @@ import { useOverlayCompositor } from './schedule/useOverlayCompositor';
 import { CommandPalette } from './CommandPalette';
 import { SearchModal } from './SearchModal';
 import { TourHost } from '@/components/tours/TourHost';
+import { ReviewPanel } from './review/ReviewPanel';
 import { SidebarDock } from './sidebar/SidebarDock';
 import { FloatingPanelHost } from './dock/FloatingPanelHost';
 import { PanelWindowHost } from './dock/PanelWindowHost';
@@ -110,6 +111,19 @@ export function ViewerLayout() {
         console.error('[viewer] autoload from ?model=… failed:', err);
       }
     })();
+  }, [autoloadAddModel]);
+
+  // Review link (ifc.geobim.app): `/s/<token>` (Apache redirects to
+  // `?share=<token>`). Loads the link's models from the same-origin PHP
+  // backend and syncs comment pins through Firestore — see lib/share/.
+  const reviewOpenDoneRef = useRef(false);
+  useEffect(() => {
+    if (reviewOpenDoneRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('share') ?? window.location.pathname.match(/^\/s\/([A-Za-z0-9_-]{22})\/?$/)?.[1] ?? null;
+    if (!token || !/^[A-Za-z0-9_-]{22}$/.test(token)) return;
+    reviewOpenDoneRef.current = true;
+    void import('@/lib/share/share-session').then(({ openReviewLink }) => openReviewLink(token, autoloadAddModel));
   }, [autoloadAddModel]);
 
   // Deep-link collaboration join: a share link is `?room=…&t=…`. The recipient
@@ -306,6 +320,7 @@ export function ViewerLayout() {
         <CommandPalette open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen} />
         <SearchModal />
         <TourHost />
+        <ReviewPanel />
         {/* Trigger-less: this instance exists so the entity context menu's
             "Export anonymized…" and the Command Palette's "export:anonymized"
             (both only set `anonymizedExportRequested`, no trigger of their own)

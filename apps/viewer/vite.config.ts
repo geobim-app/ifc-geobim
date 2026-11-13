@@ -295,6 +295,12 @@ export default defineConfig({
       allow: ['../..'],
     },
     proxy: {
+      // Review links (deploy/hetzner/api/*.php): set IFC_REVIEW_PHP to a local
+      // `php -S` (e.g. http://127.0.0.1:8765) to develop them; on the server
+      // Apache serves /api from the checkout.
+      ...(process.env.IFC_REVIEW_PHP
+        ? Object.fromEntries(['/api/share-', '/api/model-'].map((p) => [p, { target: process.env.IFC_REVIEW_PHP, changeOrigin: true }]))
+        : {}),
       '/api/chat': {
         // Single API source of truth lives at repo-root `api/chat.ts`.
         // For local dev, run `pnpm dev:api` from repo root.

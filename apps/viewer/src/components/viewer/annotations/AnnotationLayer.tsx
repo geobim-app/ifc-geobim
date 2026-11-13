@@ -30,6 +30,7 @@ import type { AnnotationPosition } from '@/store/slices/annotationsSlice';
 import { AnnotationPin } from './AnnotationPin';
 import { AnnotationPopover } from './AnnotationPopover';
 import { AnnotationDropInput } from './AnnotationDropInput';
+import { useShareStore } from '@/lib/share/share-store';
 
 interface ProjectedPin {
   id: string;
@@ -58,6 +59,8 @@ export function AnnotationLayer() {
   const selectAnnotation = useViewerStore((s) => s.selectAnnotation);
   const updateAnnotation = useViewerStore((s) => s.updateAnnotation);
   const removeAnnotation = useViewerStore((s) => s.removeAnnotation);
+  // On a review link a customer (not signed in) may add comments, not edit them.
+  const reviewGuest = useShareStore((s) => s.token !== null && s.role === 'guest');
   const commitDraft = useViewerStore((s) => s.commitDraft);
   const cancelDraft = useViewerStore((s) => s.cancelDraft);
   const cameraCallbacks = useViewerStore((s) => s.cameraCallbacks);
@@ -252,6 +255,7 @@ export function AnnotationLayer() {
           onSave={(note) => updateAnnotation(selectedAnnotation.id, note)}
           onDelete={() => removeAnnotation(selectedAnnotation.id)}
           onClose={() => selectAnnotation(null)}
+          readOnly={reviewGuest}
         />
       )}
 

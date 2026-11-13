@@ -1,0 +1,30 @@
+// ifc.geobim.app — Firestore rules for review-link comments.
+//
+// Firebase console → project publictwin-ad6c7 → Firestore → Rules:
+// ADD this block next to geoBIM.app's share_comments rules (do not replace
+// them). It reuses geoBIM.app's isGeobimOwner(); if that function is not in
+// the rules yet, copy it from geobim/DEPLOYMENT.md as well.
+//
+// Customers need no sign-in: whoever knows the 22-character token may read
+// and create comments while the link is open. The link state is mirrored by
+// the owner's viewer to ifc_share_comments/<token> {revoked, expiresAt} on
+// create / revoke / every opening of the "Review link" dialog.
+
+// inside: match /databases/{database}/documents { ... }
+function ifcShareOpen(token) {
+  let p = /databases/$(database)/documents/ifc_share_comments/$(token);
+  return exists(p) && get(p).data.revoked == false
+    && (get(p).data.expiresAt == null || request.time < get(p).data.expiresAt);
+}
+match /ifc_share_comments/{token} {
+  allow read, write: if isGeobimOwner();
+  match /comments/{commentId} {
+    allow read: if isGeobimOwner() || ifcShareOpen(token);
+    allow create: if ifcShareOpen(token)
+      && request.resource.data.size() <= 30
+      && request.resource.data.title is string && request.resource.data.title.size() <= 300
+      && request.resource.data.text is string && request.resource.data.text.size() <= 5000
+      && request.resource.data.status == 'open';
+    allow update, delete: if isGeobimOwner();
+  }
+}

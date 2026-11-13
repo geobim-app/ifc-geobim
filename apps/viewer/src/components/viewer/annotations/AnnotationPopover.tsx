@@ -31,6 +31,8 @@ export interface AnnotationPopoverProps {
   onSave: (note: string) => void;
   onDelete: () => void;
   onClose: () => void;
+  /** Hide edit/delete (a customer on a review link may only add comments). */
+  readOnly?: boolean;
 }
 
 const POPOVER_WIDTH = 280;
@@ -59,8 +61,9 @@ export function AnnotationPopover({
   onSave,
   onDelete,
   onClose,
+  readOnly = false,
 }: AnnotationPopoverProps) {
-  const [editing, setEditing] = useState(annotation.note.length === 0);
+  const [editing, setEditing] = useState(!readOnly && annotation.note.length === 0);
   const [draft, setDraft] = useState(annotation.note);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -69,9 +72,9 @@ export function AnnotationPopover({
   // annotation. Without this, switching pins would carry the previous
   // pin's draft into the new popover.
   useEffect(() => {
-    setEditing(annotation.note.length === 0);
+    setEditing(!readOnly && annotation.note.length === 0);
     setDraft(annotation.note);
-  }, [annotation.id, annotation.note]);
+  }, [annotation.id, annotation.note, readOnly]);
 
   // When the user enters edit mode, focus + select the textarea so
   // typing replaces the existing body cleanly.
@@ -262,12 +265,15 @@ export function AnnotationPopover({
             )}
             <div className="mt-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-between gap-2">
               <span className="text-[9.5px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                {annotation.authorName && (
+                  <span className="mr-1 normal-case tracking-normal text-zinc-500 dark:text-zinc-400">{annotation.authorName} ·</span>
+                )}
                 {formatRelativeTime(annotation.updatedAt)}
                 {annotation.updatedAt !== annotation.createdAt && (
                   <span className="ml-1">· edited</span>
                 )}
               </span>
-              <div className="flex items-center gap-0.5">
+              {!readOnly && <div className="flex items-center gap-0.5">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -286,7 +292,7 @@ export function AnnotationPopover({
                 >
                   <Trash2 className="h-3 w-3" />
                 </Button>
-              </div>
+              </div>}
             </div>
           </>
         )}

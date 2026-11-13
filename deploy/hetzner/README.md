@@ -91,6 +91,66 @@ ssh ifc-deploy whoami      # muss "Erlaubt: status | deploy | rollback" melden
 ssh ifc-deploy deploy      # erster echter Deploy
 ```
 
+## Review-Links für Kunden (einmalig)
+
+Wie bei geoBIM.app: Der Owner erstellt im Viewer unter **Datei → Review link**
+einen Link `https://ifc.geobim.app/s/<token>`. Der Kunde öffnet ihn ohne
+Konto, gibt einmal seinen Namen ein und setzt Kommentar-Pins. Beide Seiten
+sehen neue Kommentare live.
+
+- **Links und IFC-Dateien:** PHP in `deploy/hetzner/api/` (liegt im Checkout
+  und wird mit jedem `deploy` aktuell), Daten in `/var/lib/ifc-geobim/`, also
+  außerhalb von `dist`.
+- **Kommentare:** Firestore im Firebase-Projekt `publictwin-ad6c7` unter
+  `ifc_share_comments/<token>/comments`, getrennt von geoBIM.app.
+
+Einrichtung als root:
+
+```bash
+# 1. Datenordner (Apache-User schreibt)
+install -d -o www-data -g www-data -m 750 /var/lib/ifc-geobim
+
+# 2. Owner-Allowlist (Firebase-Login von geoBIM.app), nicht im Repo
+install -d -m 755 /etc/ifc-geobim
+echo 'deine@mail.adresse' > /etc/ifc-geobim/owner-emails
+chmod 644 /etc/ifc-geobim/owner-emails
+
+# 3. Apache: Inhalt von deploy/hetzner/apache-ifc-review.conf in den
+#    <VirtualHost *:443> von ifc.geobim.app einfügen
+a2enmod rewrite headers
+php -v                       # PHP muss für Apache aktiv sein (wie bei geobim.app)
+apachectl configtest && systemctl reload apache2
+
+# 4. Firebase-Web-Config für den Build (gleiche Werte wie geobim/config.js)
+nano /var/www/ifclite-fork/apps/viewer/.env.local
+#   VITE_FIREBASE_API_KEY=…
+#   VITE_FIREBASE_APP_ID=1:151464184627:web:…
+```
+
+Danach `ssh ifc-deploy deploy`. `ssh ifc-deploy status` zeigt in der Zeile
+`Review:`, ob die Firebase-Werte gesetzt sind.
+
+In der Firebase-Konsole (Projekt `publictwin-ad6c7`):
+
+- **Authentication → Settings → Authorized domains:** `ifc.geobim.app` eintragen.
+- **Firestore → Regeln:** den Block aus `deploy/hetzner/firestore-rules-ifc.txt`
+  **ergänzen**, nicht ersetzen.
+
+Prüfen:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://ifc.geobim.app/api/share-get.php?token=AAAAAAAAAAAAAAAAAAAAAA   # 404
+curl -s -o /dev/null -w '%{http_code}\n' https://ifc.geobim.app/api/_common.php                                  # 403
+curl -s -o /dev/null -w '%{http_code}\n' https://ifc.geobim.app/api/share-list.php                               # 401
+```
+
+**Backup:** `/var/lib/ifc-geobim` (Links und IFC-Dateien). Die Kommentare liegen
+in Firestore.
+
+**Link sperren:** im Dialog auf den Papierkorb klicken. `share-get` antwortet
+dann mit 410, die IFC-Datei wird nicht mehr ausgeliefert, und Firestore nimmt
+keine Kommentare mehr an.
+
 ## Typische Fehler
 
 | Meldung | Ursache |

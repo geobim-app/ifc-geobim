@@ -30,12 +30,17 @@ token_state() {
   if grep -qE '^VITE_CESIUM_ION_TOKEN=.+' "$VIEWER/.env.local" 2>/dev/null; then echo "gesetzt"; else echo "FEHLT"; fi
 }
 
+review_state() {
+  if grep -qE '^VITE_FIREBASE_API_KEY=.+' "$VIEWER/.env.local" 2>/dev/null     && grep -qE '^VITE_FIREBASE_APP_ID=.+' "$VIEWER/.env.local" 2>/dev/null; then echo "an"; else echo "aus (VITE_FIREBASE_* fehlt)"; fi
+}
+
 if [ "$action" = status ]; then
   echo "Branch:    $(git branch --show-current)"
   echo "Commit:    $(git log -1 --format='%h %ci %s')"
   echo "origin:    $(git log -1 --format='%h %ci' "origin/$BRANCH" 2>/dev/null || echo '?') (Stand des letzten fetch)"
   echo "dist:      $(stat -c '%y' "$VIEWER/dist/index.html" 2>/dev/null | cut -c1-19 || echo 'fehlt')"
   echo "dist.prev: $(stat -c '%y' "$VIEWER/dist.prev/index.html" 2>/dev/null | cut -c1-19 || echo 'keins')"
+  echo "Review:    $(review_state), Daten $(du -sh /var/lib/ifc-geobim 2>/dev/null | cut -f1 || echo 'fehlt')"
   built="$(cat "$VIEWER/dist/.build-commit" 2>/dev/null || true)"
   head="$(git rev-parse HEAD)"
   if [ -z "$built" ]; then
@@ -79,6 +84,7 @@ git merge --ff-only "origin/$BRANCH"
 new="$(git rev-parse HEAD)"
 
 [ "$(token_state)" = gesetzt ] || echo "WARNUNG: VITE_CESIUM_ION_TOKEN fehlt in $VIEWER/.env.local — Cesium-Ansicht bleibt schwarz" >&2
+[ "$(review_state)" = an ] || echo "Hinweis: VITE_FIREBASE_* fehlt in $VIEWER/.env.local — Review-Links sind im Build ausgeschaltet" >&2
 
 # cargo/wasm-pack liegen nur in /root/.cargo/bin (fehlt in sudo secure_path);
 # die Paket-Build-Skripte rufen "pnpm" direkt auf, pnpm ist nicht global installiert

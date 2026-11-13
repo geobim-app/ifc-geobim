@@ -87,6 +87,7 @@
     "echarts": "^6.1.0",
     "exceljs": "^4.4.0",
     "fflate": "^0.8.3",
+    "firebase": "^11",
     "geotiff": "^3.0.5",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
