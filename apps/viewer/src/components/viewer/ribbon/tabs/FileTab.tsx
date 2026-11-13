@@ -21,6 +21,8 @@ import { useWorkspacePanelControls } from '../../toolbar/useWorkspacePanelContro
 import { surfaceCommand } from '../../surface-command-registry';
 import { RibbonExportGroup } from './RibbonExportGroup';
 import { RIBBON_EXPORT_ICONS } from './ribbon-export-icons';
+import { ReviewShareDialog } from '../../review/ReviewShareDialog';
+import { isReviewSharingConfigured } from '@/lib/share/firebase';
 import {
   RibbonGroup,
   RibbonGroupDivider,
@@ -121,6 +123,28 @@ export function FileTab({
           <RibbonGroupDivider />
 
           <RibbonExportGroup icons={RIBBON_EXPORT_ICONS} />
+        </>
+      )}
+
+      {isReviewSharingConfigured() && (
+        <>
+          <RibbonGroupDivider />
+          <RibbonGroup label="Review">
+            {/* Review link with customer comments (ifc.geobim.app, lib/share/). */}
+            <ReviewShareDialog
+              trigger={(
+                <span className="contents">
+                  <RibbonLargeButton
+                    icon={Share}
+                    label="Review link"
+                    tooltip="Share the model with a customer for comments"
+                    disabled={!hasModelsLoaded}
+                    onClick={() => {}}
+                  />
+                </span>
+              )}
+            />
+          </RibbonGroup>
         </>
       )}
 

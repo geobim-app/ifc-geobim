@@ -38,6 +38,8 @@ import {
   DeferredExtensionKeyboardBindings,
 } from '@/components/extensions/DeferredExtensionSlots';
 import { useModelUrlAutoload } from '@/hooks/useModelUrlAutoload';
+import { useReviewLinkAutoload } from '@/hooks/useReviewLinkAutoload';
+import { ShareReviewHost } from './review/ShareReviewHost';
 import { useProcessedModelAutoload } from '@/hooks/useProcessedModelAutoload';
 import { useArtifactDeepLink } from '@/hooks/useArtifactDeepLink';
 import { useViewerStore } from '@/store';
@@ -94,6 +96,7 @@ export function ViewerLayout() {
 
   // ?model=<URL> autoload (#5851, load errors shown) and ?panel=/artifact deep links (#6927).
   useModelUrlAutoload();
+  useReviewLinkAutoload(); // ifc.geobim.app review link: /s/<token> or ?share=<token>
   useProcessedModelAutoload(); // ?processed=<sha256>: a result the processing server already holds
   useArtifactDeepLink();
 
@@ -254,6 +257,7 @@ export function ViewerLayout() {
         <ActivityTrayDialog open={activityOpen} onOpenChange={setActivityOpen} announce={false} />
         <SearchModalHost />
         <TourHostLazy />
+        <ShareReviewHost />
         <FlowStartupPrompt />
         {/* Trigger-less: this instance exists so the entity context menu's
             "Export anonymized…" (which only sets `anonymizedExportRequested`,

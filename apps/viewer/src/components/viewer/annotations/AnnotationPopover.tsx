@@ -33,6 +33,8 @@ export interface AnnotationPopoverProps {
   onSave: (note: string) => void;
   onDelete: () => void;
   onClose: () => void;
+  /** Hide edit/delete (a customer on a review link may only add comments). */
+  readOnly?: boolean;
 }
 
 function formatRelativeTime(timestamp: number, t: (key: TranslationKey, params?: TranslationParameters) => string): string {
@@ -57,15 +59,16 @@ export function AnnotationPopover({
   onSave,
   onDelete,
   onClose,
+  readOnly = false,
 }: AnnotationPopoverProps) {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState(annotation.note.length === 0);
+  const [editing, setEditing] = useState(!readOnly && annotation.note.length === 0);
   const [draft, setDraft] = useState(annotation.note);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Reset editor state when the popover is reused for a different annotation.
-  if (useChanged([annotation.id, annotation.note])) {
-    setEditing(annotation.note.length === 0);
+  if (useChanged([annotation.id, annotation.note, readOnly])) {
+    setEditing(!readOnly && annotation.note.length === 0);
     setDraft(annotation.note);
   }
 
@@ -188,12 +191,15 @@ export function AnnotationPopover({
             )}
             <div className="mt-2 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
               <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                {annotation.authorName && (
+                  <span className="mr-1 normal-case tracking-normal">{annotation.authorName} ·</span>
+                )}
                 {formatRelativeTime(annotation.updatedAt, t)}
                 {annotation.updatedAt !== annotation.createdAt && (
                   <span className="ml-1">{t('annotations.popover.editedSuffix')}</span>
                 )}
               </span>
-              <div className="flex items-center gap-0.5">
+              {!readOnly && <div className="flex items-center gap-0.5">
                 <IconButton
                   label={t('annotations.popover.editButtonTitle')}
                   className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
@@ -208,7 +214,7 @@ export function AnnotationPopover({
                 >
                   <Trash2 className="h-3 w-3" />
                 </IconButton>
-              </div>
+              </div>}
             </div>
           </>
         )}

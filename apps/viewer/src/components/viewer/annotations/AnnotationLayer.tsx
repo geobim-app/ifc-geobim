@@ -38,6 +38,7 @@ import type { AnnotationPosition } from '@/store/slices/annotationsSlice';
 import { Pin, useWorldAnchor, type Vec3, type ScreenPoint } from '@/components/viewport-ui/scene';
 import { AnnotationPopover } from './AnnotationPopover';
 import { AnnotationDropInput } from './AnnotationDropInput';
+import { useShareStore } from '@/lib/share/share-store';
 
 function makePreview(note: string, emptyNoteLabel: string, maxLen = 60): string {
   const trimmed = note.trim();
@@ -67,6 +68,8 @@ export function AnnotationLayer() {
   const selectAnnotation = useViewerStore((s) => s.selectAnnotation);
   const updateAnnotation = useViewerStore((s) => s.updateAnnotation);
   const removeAnnotation = useViewerStore((s) => s.removeAnnotation);
+  // On a review link a customer (not signed in) may add comments, not edit them.
+  const reviewGuest = useShareStore((s) => s.token !== null && s.role === 'guest');
   const commitDraft = useViewerStore((s) => s.commitDraft);
   const cancelDraft = useViewerStore((s) => s.cancelDraft);
   const { ifcDataStore, models } = useIfc();
@@ -201,6 +204,7 @@ export function AnnotationLayer() {
           onSave={(note) => updateAnnotation(selectedAnnotation.id, note)}
           onDelete={() => removeAnnotation(selectedAnnotation.id)}
           onClose={() => selectAnnotation(null)}
+          readOnly={reviewGuest}
         />
       )}
 

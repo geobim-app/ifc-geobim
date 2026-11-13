@@ -19,6 +19,7 @@
 
 import { type StateCreator } from 'zustand';
 import type { CollabBridgeView } from './crossSliceViews.js';
+import { getShareAnnotationMirror } from '@/lib/share/share-mirror';
 
 const STORAGE_KEY = 'ifc-lite:annotations:v1';
 const MAX_NOTE_LEN = 2000;
@@ -148,7 +149,19 @@ function loadFromStorage(): Map<string, Annotation> {
   }
 }
 
+/**
+ * While a review link is open its pins live in Firestore, not in this
+ * browser's solo annotations: writes to localStorage are suspended so the
+ * link's pins neither leak into solo sessions nor overwrite the stored ones.
+ */
+let persistenceSuspended = false;
+
+export function setAnnotationPersistenceSuspended(suspended: boolean): void {
+  persistenceSuspended = suspended;
+}
+
 function saveToStorage(annotations: Map<string, Annotation>): void {
+  if (persistenceSuspended) return;
   try {
     if (typeof localStorage === 'undefined') return;
     // Persist only locally-authored pins; peers' synced pins are session-only.
@@ -222,6 +235,7 @@ export const createAnnotationsSlice: StateCreator<AnnotationsSlice & CollabBridg
     });
     // Mirror into the shared room (no-op when not in a session / no permission).
     get().mirrorAnnotationUpsert?.(annotation);
+    getShareAnnotationMirror()?.upsert(annotation);
     return id;
   },
 
@@ -251,7 +265,10 @@ export const createAnnotationsSlice: StateCreator<AnnotationsSlice & CollabBridg
     // Mirror the edited pin to the room (works for your own and, with permission,
     // a peer's pin). No-op without a session.
     const updated = get().annotations.get(id);
-    if (updated) get().mirrorAnnotationUpsert?.(updated);
+    if (updated) {
+      get().mirrorAnnotationUpsert?.(updated);
+      getShareAnnotationMirror()?.upsert(updated);
+    }
   },
 
   removeAnnotation: (id) => {
@@ -267,7 +284,10 @@ export const createAnnotationsSlice: StateCreator<AnnotationsSlice & CollabBridg
       };
     });
     // Propagate the deletion to the room (gated by permission inside the mirror).
-    if (existed) get().mirrorAnnotationDelete?.(id);
+    if (existed) {
+      get().mirrorAnnotationDelete?.(id);
+      getShareAnnotationMirror()?.remove(id);
+    }
   },
 
   selectAnnotation: (id) => {
