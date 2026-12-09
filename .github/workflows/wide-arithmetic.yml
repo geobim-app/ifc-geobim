@@ -341,6 +341,38 @@ jobs:
           NODE_ARGS: ${{ steps.engine_probe.outputs.node_args }}
         run: wasm-pack test --node rust/wasm-bindings --test mesh_determinism
 
+      # A/B control for a red determinism step: the SAME test on the SAME engine
+      # with the SAME node flags, compiled WITHOUT +wide-arithmetic (RUSTFLAGS
+      # unset, so .cargo/config.toml's normal wasm32 flags apply, exactly as in
+      # determinism.yml). This is the one variable the wide lane adds, so the
+      # pair isolates it:
+      #   control green -> the failure needs the wide ops: wide-arithmetic
+      #                    codegen or the engine's implementation of it.
+      #   control red   -> the engine/flag breaks the kernel with or without the
+      #                    wide ops: not a wide-arithmetic finding at all.
+      # Diagnostic only: it never changes the job's result.
+      - name: A/B control — same test and engine, without wide-arithmetic
+        id: determinism_control
+        if: always() && !cancelled() && steps.determinism_check.outcome == 'failure'
+        continue-on-error: true
+        env:
+          NODE_ARGS: ${{ steps.engine_probe.outputs.node_args }}
+          ENGINE: ${{ steps.engine_probe.outputs.engine }}
+        run: |
+          if wasm-pack test --node rust/wasm-bindings --test mesh_determinism; then
+            verdict="PASSES without wide-arithmetic -> the failure needs the wide ops (codegen or this engine's implementation of them)"
+          else
+            verdict="FAILS without wide-arithmetic too -> this engine/flag combination breaks the kernel regardless; not a wide-arithmetic finding"
+          fi
+          echo "::notice::A/B control on ${ENGINE} ${NODE_ARGS:-<no flags>}: ${verdict}"
+          {
+            echo "### A/B control: determinism without wide-arithmetic"
+            echo ""
+            echo "Same test, same engine (**${ENGINE}**, flags: \`${NODE_ARGS:-none}\`), RUSTFLAGS unset."
+            echo ""
+            echo "${verdict}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Diagnose determinism-check failure
         if: failure() && steps.determinism_check.outcome == 'failure'
         run: |
