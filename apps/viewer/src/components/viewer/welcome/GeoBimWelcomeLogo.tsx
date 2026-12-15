@@ -7,7 +7,7 @@
  * upstream 3D IFClite mark (`WelcomeLayerScene`) in the same lazy slot, so
  * its deferral and narrow-layout rules stay as they are.
  */
-export default function GeoBimWelcomeLogo() {
+export default function GeoBimWelcomeLogo(): React.JSX.Element | null {
   return (
     <div className="flex h-full w-full items-center justify-center" data-welcome-geobim-logo="">
       <img src="/geobim-logo.png" alt="" aria-hidden="true" className="h-auto w-[min(60%,320px)] drop-shadow-lg" />

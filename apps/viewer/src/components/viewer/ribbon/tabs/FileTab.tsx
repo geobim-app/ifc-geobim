@@ -28,6 +28,7 @@ import {
   RibbonGroupDivider,
   RibbonSmallStack,
   RibbonContentSmallButton,
+  RibbonContentLargeButton,
 } from '../primitives';
 import { RibbonCommandLargeButton, RibbonCommandSmallButton } from '../command-button';
 
@@ -134,9 +135,11 @@ export function FileTab({
             <ReviewShareDialog
               trigger={(
                 <span className="contents">
-                  <RibbonLargeButton
+                  <RibbonContentLargeButton
                     icon={Share}
-                    label="Review link"
+                    contentLabel="Review link"
+                    contentSource="registered"
+                    contentId="geobim-review-link"
                     tooltip="Share the model with a customer for comments"
                     disabled={!hasModelsLoaded}
                     onClick={() => {}}

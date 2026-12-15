@@ -29,7 +29,11 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useViewerStore } from '@/store';
-import { buildIonSourceIfc, isIonUploadableSchema } from '@/lib/geo/cesium-ion-source';
+import { exportModelStep } from '@/lib/export/model-step-export';
+import { mapStepSchema } from '@/lib/export/artifact-naming';
+
+/** The review link loads STEP IFC; IFC5 (IFCX) models are not offered. */
+const isStepSchema = (schemaVersion: string | undefined) => schemaVersion !== 'IFC5';
 import { getFirebase, isReviewSharingConfigured, SHARE_COMMENTS_COLLECTION } from '@/lib/share/firebase';
 import { createShare, listShares, revokeShare, uploadModel, type ShareInfo } from '@/lib/share/share-api';
 import { currentCamera } from '@/lib/share/share-session';
@@ -53,20 +57,25 @@ async function modelBytes(modelId: string): Promise<{ bytes: Uint8Array; name: s
   if (model.sourceFile) {
     return { bytes: new Uint8Array(await model.sourceFile.arrayBuffer()), name: model.sourceFile.name || model.name };
   }
-  const source = await buildIonSourceIfc({
+  // Same re-serialization as the Cesium ion upload (CesiumIonExportDialog).
+  const result = await exportModelStep({
     modelId,
     dataStore: model.ifcDataStore,
     mutationView: state.getMutationView(modelId) ?? undefined,
-    georefMutations: state.georefMutations.get(modelId),
-    visibleOnly: false,
+    options: {
+      schema: mapStepSchema(model.ifcDataStore.schemaVersion ?? ''),
+      includeGeometry: true, applyMutations: true, visibleOnly: false,
+      georefMutations: state.georefMutations.get(modelId) ?? undefined,
+      application: 'ifc.geoBIM.app', description: 'Shared from ifc.geoBIM.app for review',
+    },
     scheduleState: {
-      scheduleData: state.scheduleData ?? null,
-      scheduleIsEdited: state.scheduleIsEdited === true,
-      scheduleSourceModelId: state.scheduleSourceModelId ?? null,
+      scheduleData: state.scheduleData, scheduleIsEdited: state.scheduleIsEdited,
+      scheduleSourceModelId: state.scheduleSourceModelId, loadedModelCount: state.models.size,
     },
   });
+  const bytes = typeof result.content === 'string' ? new TextEncoder().encode(result.content) : result.content;
   const name = /\.ifc$/i.test(model.name) ? model.name : `${model.name}.ifc`;
-  return { bytes: source.bytes, name };
+  return { bytes, name };
 }
 
 async function mirrorLinkState(share: ShareInfo): Promise<void> {
@@ -107,7 +116,7 @@ export function ReviewShareDialog({ trigger }: ReviewShareDialogProps) {
 
   const models = useViewerStore((s) => s.models);
   const shareable = Array.from(models.values()).filter(
-    (m) => m.ifcDataStore && isIonUploadableSchema(m.ifcDataStore.schemaVersion),
+    (m) => m.ifcDataStore && isStepSchema(m.ifcDataStore.schemaVersion),
   );
   const configured = isReviewSharingConfigured();
 
