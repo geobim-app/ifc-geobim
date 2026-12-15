@@ -105,7 +105,7 @@ export const pack17En = {
   'keyboardShortcuts.privacy.verifyKey': 'F12',
   'keyboardShortcuts.privacy.verifyOutro': '→ Network tab → inspect requests from enabled features.',
   // About tab — links, license, packages
-  'keyboardShortcuts.about.appName': 'IFClite',
+  'keyboardShortcuts.about.appName': 'ifc.geoBIM.app',
   'keyboardShortcuts.about.versionLabel': 'v{version}',
   'keyboardShortcuts.about.homepageLink': 'ifclite.dev',
   'keyboardShortcuts.about.docsLink': 'Docs',

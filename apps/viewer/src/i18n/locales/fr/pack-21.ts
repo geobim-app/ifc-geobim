@@ -85,7 +85,7 @@ export const pack21Fr = {
   "keyboardShortcuts.privacy.verifyIntro": "Pour vérifier, appuyez sur",
   "keyboardShortcuts.privacy.verifyKey": "F12",
   "keyboardShortcuts.privacy.verifyOutro": "→ onglet Réseau → examinez les requêtes des fonctions activées.",
-  "keyboardShortcuts.about.appName": "IFClite",
+  "keyboardShortcuts.about.appName": "ifc.geoBIM.app",
   "keyboardShortcuts.about.versionLabel": "v{version}",
   "keyboardShortcuts.about.homepageLink": "ifclite.dev",
   "keyboardShortcuts.about.docsLink": "Documentation",

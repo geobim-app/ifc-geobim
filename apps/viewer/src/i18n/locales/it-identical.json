@@ -780,7 +780,7 @@
     "reason": "influx.title: InfluxDB 2 is the database product and version name."
   },
   "keyboardShortcuts.about.appName": {
-    "value": "IFClite",
+    "value": "ifc.geoBIM.app",
     "reason": "keyboardShortcuts.about.appName: ifc-lite is the application/product name and keeps its spelling."
   },
   "keyboardShortcuts.about.githubLink": {

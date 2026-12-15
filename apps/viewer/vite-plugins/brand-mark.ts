@@ -24,8 +24,13 @@ const BRAND_MARK_FILES: Readonly<Record<string, string>> = {
 
 const MIME: Record<string, string> = { '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
-export function brandMark(): Plugin {
-  const markDir = path.join(path.dirname(require.resolve('@ifc-lite/brand/package.json')), 'mark');
+/**
+ * `overrideDir`: a directory holding the same file names as the package's
+ * `mark/` (a fork's own mark, e.g. `brand/geobim/`); without it the
+ * `@ifc-lite/brand` mark is served.
+ */
+export function brandMark(overrideDir?: string): Plugin {
+  const markDir = overrideDir ?? path.join(path.dirname(require.resolve('@ifc-lite/brand/package.json')), 'mark');
   // Fail at config time, not with a 404 favicon in production.
   for (const file of Object.values(BRAND_MARK_FILES)) {
     if (!fs.existsSync(path.join(markDir, file))) throw new Error(`[brand-mark] missing ${file} in ${markDir}`);

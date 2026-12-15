@@ -223,7 +223,7 @@ export const pack23Ru = {
   "keyboardShortcuts.privacy.verifyIntro": "Проверить: нажмите",
   "keyboardShortcuts.privacy.verifyKey": "F12",
   "keyboardShortcuts.privacy.verifyOutro": "→ Вкладка Сеть → Проверить запросы от включённых функций.",
-  "keyboardShortcuts.about.appName": "IFClite",
+  "keyboardShortcuts.about.appName": "ifc.geoBIM.app",
   "keyboardShortcuts.about.versionLabel": "v{version}",
   "keyboardShortcuts.about.homepageLink": "ifclite.dev",
   "keyboardShortcuts.about.docsLink": "Документация",

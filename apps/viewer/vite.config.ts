@@ -195,7 +195,7 @@ const appVersion = viewerPkg.version || rootPkg.version;
 // Git commit the bundle was built from, for attributing field perf/regressions
 // to a specific deploy. Vercel sets VERCEL_GIT_COMMIT_SHA, GitHub Actions sets
 // GITHUB_SHA; falls back to 'dev' for local builds.
-const buildSha = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'dev').slice(0, 12);
+const buildSha = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.BUILD_SHA || 'dev').slice(0, 12);
 
 export default defineConfig(({ mode }) => {
   const assetsDir = deploymentAssetsDir(process.env.VERCEL_DEPLOYMENT_ID, process.env.VERCEL_SKEW_PROTECTION_ENABLED);
@@ -244,7 +244,7 @@ export default defineConfig(({ mode }) => {
     // thread when it runs, inside the app-start task. The worker build below
     // keeps it for the other workers; scripts/check-tla-chunk-await.mjs fails if a chunk evaluated
     // at app start is wrapped again.
-    cesiumStaticAssets(), brandMark(), // favicon, touch and manifest icons straight from @ifc-lite/brand
+    cesiumStaticAssets(), brandMark(path.resolve(__dirname, 'brand/geobim')), // ifc.geoBIM.app: favicon, touch and manifest icons from brand/geobim
     wasmBootPrewarm(), oauthCallbackRoutes(),
     // features.json beside index.html, and the hosted entry when a config URL is set.
     viewerHostConfig(),

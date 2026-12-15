@@ -2,31 +2,47 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
-/** The panes and the roof of `@ifc-lite/brand/mark/mark.svg` (pinned by `BrandMark.test.tsx`). */
-const PANES = 'M54.36 12.64L39.26 21.36L39.26 43.33L54.36 34.61ZM73.99 51.18L58.90 59.90L58.90 88.67L73.99 79.95ZM34.73 37.58L19.63 46.30L19.63 68.26L34.73 59.55ZM54.36 76.12L39.26 84.83L39.26 100.00L54.36 91.28ZM19.63 12.64L34.73 21.36L34.73 29.73L19.63 21.01ZM0.00 37.58L15.10 46.30L15.10 88.67L0.00 79.95ZM39.26 51.18L54.36 59.90L54.36 68.26L39.26 59.55ZM19.63 76.12L34.73 84.83L34.73 100.00L19.63 91.28ZM56.63 38.54L71.73 47.25L56.63 55.97L41.53 47.25ZM17.36 24.94L32.46 33.65L17.36 42.37L2.27 33.65ZM37.00 63.47L52.09 72.19L37.00 80.91L21.90 72.19Z';
-const ROOF = 'M37.00 0.00L52.09 8.72L37.00 17.43L21.90 8.72Z';
 /** The product name: one spelling in every locale (brand rule), so not a catalogue string. */
-export const PRODUCT_NAME = 'IFClite';
+export const PRODUCT_NAME = 'ifc.geoBIM.app';
 
 /**
- * The IFClite mark: ink panes and the red roof, the view's one red. Inline
- * so both follow the theme (an `<img>` cannot take CSS colours). Decorative:
- * the name beside it, or the control it sits in, carries the meaning.
+ * The geoBIM.app mark (same drawing as `brand/geobim/mark-favicon.svg`): a
+ * globe with three building bars. Its own colours in both themes, as a logo.
+ * Decorative: the name beside it, or the control it sits in, carries the meaning.
  */
 export function BrandMark({ className }: { className?: string }) {
+  const id = useId();
+  const grad = `${id}-g`;
+  const clip = `${id}-c`;
   return (
-    <svg viewBox="0 0 73.99 100" aria-hidden="true" focusable="false" className={cn('shrink-0', className)}>
-      <path fill="currentColor" d={PANES} />
-      <path fill="currentColor" className="text-brand-red" d={ROOF} data-mark-roof="" />
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" className={cn('shrink-0', className)}>
+      <defs>
+        <linearGradient id={grad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#6EECD8" />
+          <stop offset="100%" stopColor="#3DB8A0" />
+        </linearGradient>
+        <clipPath id={clip}><circle cx="16" cy="16" r="14" /></clipPath>
+      </defs>
+      <circle cx="16" cy="16" r="14" fill="#0E1117" stroke={`url(#${grad})`} strokeWidth="1.5" />
+      <g clipPath={`url(#${clip})`} opacity="0.2" fill="none" stroke="#6EECD8" strokeWidth="0.5">
+        <ellipse cx="16" cy="16" rx="14" ry="5" />
+        <ellipse cx="16" cy="16" rx="14" ry="10" />
+        <ellipse cx="16" cy="16" rx="5" ry="14" />
+        <ellipse cx="16" cy="16" rx="10" ry="14" />
+      </g>
+      <g clipPath={`url(#${clip})`} fill="#6EECD8" data-mark-accent="">
+        <rect x="9" y="12" width="3.5" height="11" opacity="0.6" rx="0.5" />
+        <rect x="13.5" y="8" width="3.5" height="15" opacity="0.9" rx="0.5" />
+        <rect x="18" y="11" width="3.5" height="12" opacity="0.5" rx="0.5" />
+      </g>
     </svg>
   );
 }
 
-/** The mark plus the name in the brand's wide lettering. Never uppercased.
- *  The mark is 24 px tall: smaller, its red roof shrinks below 5 px and the
- *  view loses its one red. */
+/** The mark plus the name in the brand's wide lettering. Never uppercased. */
 export function BrandWordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex select-none items-center gap-1.5 text-sm leading-none text-foreground font-wide', className)}>

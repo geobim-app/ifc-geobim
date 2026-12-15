@@ -95,7 +95,7 @@ export const pack26It = {
   "keyboardShortcuts.privacy.verifyIntro": "Verifica: premi",
   "keyboardShortcuts.privacy.verifyKey": "F12",
   "keyboardShortcuts.privacy.verifyOutro": "→ scheda Rete → esamina le richieste delle funzionalità abilitate.",
-  "keyboardShortcuts.about.appName": "IFClite",
+  "keyboardShortcuts.about.appName": "ifc.geoBIM.app",
   "keyboardShortcuts.about.versionLabel": "v{version}",
   "keyboardShortcuts.about.homepageLink": "ifclite.dev",
   "keyboardShortcuts.about.docsLink": "Documentazione",

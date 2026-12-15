@@ -131,7 +131,7 @@ describe('a start screen too narrow for the 3D mark carries the flat one', () =>
     const flat = screen.querySelector('[data-welcome-flat-mark] svg');
     assert.ok(flat, 'the flat mark is drawn');
     assert.equal(flat.getAttribute('aria-hidden'), 'true', 'decorative');
-    assert.ok(flat.querySelector('[data-mark-roof]'), 'with its red roof');
+    assert.ok(flat.querySelector('[data-mark-accent]'), 'with its building bars');
   });
 
   it('wide, the 3D mark stands alone', () => {

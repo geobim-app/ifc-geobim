@@ -93,6 +93,8 @@ corepack pnpm --filter "@ifc-lite/viewer^..." build    # nur die Abhängigkeiten
 
 cd "$VIEWER"
 rm -rf dist.next
+# Commit für den Quellcode-Link auf der Startseite (MPL-2.0 §3.2), siehe vite.config.ts
+export BUILD_SHA="$new"
 corepack pnpm exec vite build --outDir dist.next --emptyOutDir
 # Gebauten Commit festhalten; wandert bei rollback mit dist mit, status vergleicht ihn mit HEAD
 git -C "$REPO" rev-parse HEAD > dist.next/.build-commit

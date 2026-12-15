@@ -172,7 +172,7 @@ export async function openPanelWindow(id: WorkspacePanelId): Promise<PanelWindow
   observeWindowInput(win); // its input publishes a held edit too (#10535)
 
   try {
-    win.document.title = `${def ? resolve(def.titleKey) : id} — ifc-lite`;
+    win.document.title = `${def ? resolve(def.titleKey) : id} — ifc.geoBIM.app`;
     bridgeStyles(win.document);
   } catch {
     // swallow-ok: about:blank document may not be ready in some engines; portal still mounts into body

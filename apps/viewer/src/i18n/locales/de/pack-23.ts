@@ -88,7 +88,7 @@ export const pack23De = {
   "keyboardShortcuts.privacy.verifyIntro": "Überprüfen: drücken",
   "keyboardShortcuts.privacy.verifyKey": "F12",
   "keyboardShortcuts.privacy.verifyOutro": "→ Registerkarte „Netzwerk“ → Anfragen von aktivierten Funktionen prüfen.",
-  "keyboardShortcuts.about.appName": "IFClite",
+  "keyboardShortcuts.about.appName": "ifc.geoBIM.app",
   "keyboardShortcuts.about.versionLabel": "v{version}",
   "keyboardShortcuts.about.homepageLink": "ifclite.dev",
   "keyboardShortcuts.about.docsLink": "Dokumentation",

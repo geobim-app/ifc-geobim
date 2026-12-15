@@ -17,4 +17,12 @@
 
 import { mountViewer } from './bootstrap';
 
-mountViewer(document.getElementById('root')!);
+// ifc.geoBIM.app: switch off what belongs to the upstream IFClite deployment
+// (its birthday film, the Vercel page-view script, links to ifclite.dev and
+// the GitHub star request) through the host seam, not by editing the views.
+mountViewer(document.getElementById('root')!, {
+  config: {
+    version: 1,
+    features: { default: 'all', disable: ['promo.year-one-film', 'privacy.vercel-analytics', 'help.product-links'] },
+  },
+});

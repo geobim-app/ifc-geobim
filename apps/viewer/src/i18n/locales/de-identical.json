@@ -880,7 +880,7 @@
     "reason": "Preserved technical syntax/identifier or proper name: InfluxDB 2. Required for exact control, schema, format, shortcut or product recognition."
   },
   "keyboardShortcuts.about.appName": {
-    "value": "IFClite",
+    "value": "ifc.geoBIM.app",
     "reason": "Preserved technical syntax/identifier or proper name: IFClite. Required for exact control, schema, format, shortcut or product recognition."
   },
   "keyboardShortcuts.about.githubLink": {

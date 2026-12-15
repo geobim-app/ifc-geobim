@@ -1,7 +1,7 @@
 {
-  "name": "IFClite Viewer",
-  "short_name": "IFClite",
-  "description": "High-performance web viewer for IFC files",
+  "name": "ifc.geoBIM.app",
+  "short_name": "ifc.geoBIM",
+  "description": "IFC viewer for BIM × GIS — based on ifc-lite (MPL-2.0)",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fcfcfa",

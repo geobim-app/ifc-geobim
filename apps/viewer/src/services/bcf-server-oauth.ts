@@ -132,7 +132,7 @@ export async function prepareBcfOAuth(
         'client registration endpoint',
       ),
       fetchFn: bcfFetch(options.signal),
-      clientName: 'IFClite viewer',
+      clientName: 'ifc.geoBIM.app',
       clientUrl: window.location.origin,
       redirectUrl: redirectUri,
     });

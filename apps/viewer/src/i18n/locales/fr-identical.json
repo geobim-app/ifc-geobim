@@ -1004,7 +1004,7 @@
     "reason": "Reviewed shared technical symbol, unit, format, proper name, schema example or French label; exact displayed value is pinned."
   },
   "keyboardShortcuts.about.appName": {
-    "value": "IFClite",
+    "value": "ifc.geoBIM.app",
     "reason": "Reviewed shared technical symbol, unit, format, proper name, schema example or French label; exact displayed value is pinned."
   },
   "keyboardShortcuts.about.githubLink": {

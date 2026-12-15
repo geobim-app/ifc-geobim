@@ -29,6 +29,7 @@ import { lazyChunk } from '@/lib/lazy-chunk';
 import { ViewportWelcomeCard, type ViewportWelcomeCardProps } from '../ViewportWelcomeCard';
 import { WelcomeFooterChips } from '../WelcomeFooterChips';
 import { BrandMark } from '../BrandMark';
+import { ForkNotice } from './ForkNotice';
 import { msSinceLoadIntent, subscribeLoadIntent } from '@/lib/load-intent';
 import { whenQuiet } from './welcome-mark-schedule';
 
@@ -38,8 +39,9 @@ const SCENE_MIN_WIDTH = 720;
 // A chunk that fails to load (offline, a stale deploy) must cost the mark,
 // never the start screen: resolve to an empty component instead of throwing
 // into the nearest error boundary.
+// ifc.geoBIM.app: the geoBIM logo instead of the upstream 3D IFClite mark.
 const WelcomeLayerScene = lazyChunk(() =>
-  import('./WelcomeLayerScene').catch((err: unknown) => {
+  import('./GeoBimWelcomeLogo').catch((err: unknown) => {
     console.warn('[welcome] 3D mark chunk failed to load; showing the start screen without it', err);
     return { default: () => null };
   }),
@@ -111,6 +113,7 @@ export function ViewportWelcome(props: Omit<ViewportWelcomeCardProps, 'recentFil
         </div>
       </div>
       <WelcomeFooterChips hasRecentFiles={recentFiles.length > 0} tourAvailable={props.webgpu.supported && !props.webgpu.checking} />
+      <ForkNotice />
     </div>
   );
 }
