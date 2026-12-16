@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Cesium ion sign-in</title>
+  <style>body{font:16px system-ui;max-width:36rem;margin:15vh auto;padding:1.5rem;color-scheme:light dark}a{color:inherit}</style>
+</head>
+<body>
+  <h1>Cesium ion sign-in</h1>
+  <p id="status">Returning to ifc.geoBIM.app…</p>
+  <a href="/">Return to ifc.geoBIM.app</a>
+  <script>
+    // Redirect target of the ion OAuth app for ifc.geobim.app (src/lib/ion/ion-oauth.ts).
+    // Hands the full callback URL (code + state) to the waiting tab over the
+    // shared channel; the tab checks state and exchanges the code.
+    (function () {
+      'use strict';
+      var result = window.location.href;
+      var params = new URLSearchParams(window.location.search);
+      history.replaceState(null, '', location.pathname);
+      try {
+        var channel = new BroadcastChannel('ifc-lite:oauth-callback');
+        channel.postMessage({ type: 'ifc-lite:oauth-callback', state: params.get('state') || '', url: result });
+        channel.close();
+        document.getElementById('status').textContent = 'You can close this window and return to ifc.geoBIM.app.';
+        window.close();
+      } catch (error) {
+        document.getElementById('status').textContent = 'Could not return the result. Return to ifc.geoBIM.app and sign in again.';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -23,6 +23,7 @@ import { ExportDialogShell, type ExportDialogShellActivity, type ExportDialogShe
 
 import { modelHasGeoreference } from '@/lib/geo/kmz-export';
 import { ExportGeorefNotice } from './ExportGeorefNotice';
+import { IonSignInButton } from './geobim/IonSignInButton'; // ifc.geobim.app: OAuth sign-in like the geoBIM plugins
 
 export interface CesiumIonExportDialogProps {
   trigger?: React.ReactNode;
@@ -164,6 +165,7 @@ export function CesiumIonExportDialog({ trigger, upload = uploadToCesiumIon }: C
         <SelectContent>{modelList.map(model => <SelectItem key={model.id} value={model.id}>{model.name}</SelectItem>)}</SelectContent>
       </Select>
     </div>
+    <IonSignInButton disabled={isExporting} onToken={setToken} />
     <div className="grid gap-2">
       <Label htmlFor="ion-token">{t('ionUpload.token')}</Label>
       <Input id="ion-token" type="password" autoComplete="off" value={token} disabled={isExporting} onChange={event => setToken(event.target.value)} />
