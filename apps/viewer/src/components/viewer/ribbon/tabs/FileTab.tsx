@@ -10,7 +10,7 @@
 
 import { isFeatureEnabled } from '@/lib/features';
 import React from 'react';
-import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, SiteContext, GeoBim } from '@/icons';
+import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, GeoBim, GeoBimPosition } from '@/icons';
 import { useViewerStore } from '@/store';
 import { hasUnboundedStreamingModel, UNBOUNDED_FEDERATION_REASON } from '@/store/unboundedStreaming';
 import { useIfc } from '@/hooks/useIfc';
@@ -141,8 +141,8 @@ export function FileTab({
           onClick={() => showGeoBimPublish('upload')}
         />
         <RibbonContentLargeButton
-          icon={SiteContext}
-          contentLabel={locale.startsWith('de') ? 'Lage' : 'Location'}
+          icon={GeoBimPosition}
+          contentLabel="Position"
           contentSource="registered"
           contentId="geobim-location"
           tooltip={locale.startsWith('de') ? 'Festlegen, wo das Modell liegt (Georeferenzierung)' : 'Set where the model lies (georeferencing)'}

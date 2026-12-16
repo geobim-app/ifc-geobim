@@ -112,3 +112,4 @@ export { default as MoreFormats } from '~icons/viewer/more-formats';
 export { default as CommandPaletteIcon } from '~icons/viewer/command-palette';
 // geoBIM.app mark (same drawing as brand/geobim/mark-favicon.svg), in its own colours like a logo.
 export { default as GeoBim } from '~icons/viewer/geobim';
+export { default as GeoBimPosition } from '~icons/viewer/geobim-position';
