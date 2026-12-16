@@ -10,7 +10,7 @@
 
 import { isFeatureEnabled } from '@/lib/features';
 import React from 'react';
-import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, SiteContext, World } from '@/icons';
+import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, SiteContext, GeoBim } from '@/icons';
 import { useViewerStore } from '@/store';
 import { hasUnboundedStreamingModel, UNBOUNDED_FEDERATION_REASON } from '@/store/unboundedStreaming';
 import { useIfc } from '@/hooks/useIfc';
@@ -132,8 +132,8 @@ export function FileTab({
       <RibbonGroup label="geoBIM.app">
         {/* Publish to geoBIM.app or Cesium ion and set where the model lies, like the Revit/Rhino plugins (ifc.geobim.app, lib/geobim/). */}
         <RibbonContentLargeButton
-          icon={World}
-          contentLabel={locale.startsWith('de') ? 'Hochladen' : 'Upload'}
+          icon={GeoBim}
+          contentLabel="geoBIM"
           contentSource="registered"
           contentId="geobim-upload"
           tooltip={locale.startsWith('de') ? 'Modell nach geoBIM.app oder Cesium ion hochladen' : 'Upload the model to geoBIM.app or Cesium ion'}
