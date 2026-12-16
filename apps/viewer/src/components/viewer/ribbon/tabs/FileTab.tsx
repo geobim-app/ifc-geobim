@@ -10,7 +10,7 @@
 
 import { isFeatureEnabled } from '@/lib/features';
 import React from 'react';
-import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, World } from '@/icons';
+import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, SiteContext, World } from '@/icons';
 import { useViewerStore } from '@/store';
 import { hasUnboundedStreamingModel, UNBOUNDED_FEDERATION_REASON } from '@/store/unboundedStreaming';
 import { useIfc } from '@/hooks/useIfc';
@@ -22,7 +22,7 @@ import { surfaceCommand } from '../../surface-command-registry';
 import { RibbonExportGroup } from './RibbonExportGroup';
 import { RIBBON_EXPORT_ICONS } from './ribbon-export-icons';
 import { ReviewShareDialog } from '../../review/ReviewShareDialog';
-import { GeoBimUploadDialog } from '../../geobim/GeoBimUploadDialog';
+import { showGeoBimPublish } from '@/lib/geobim/publish-store';
 import { isReviewSharingConfigured } from '@/lib/share/firebase';
 import {
   RibbonGroup,
@@ -41,7 +41,7 @@ export function FileTab({
   fileCommands: FileCommands;
   onShowShortcuts?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { handleOpenClick, handleAddModelClick, handleRefresh, canRefresh, hasModelsLoaded, openShareDialog } = fileCommands;
   const { loading, models } = useIfc();
   const unboundedStreaming = hasUnboundedStreamingModel(models);
@@ -130,21 +130,24 @@ export function FileTab({
 
       <RibbonGroupDivider />
       <RibbonGroup label="geoBIM.app">
-        {/* Upload like the Rhino/Revit plugins (ifc.geobim.app, lib/geobim/). */}
-        <GeoBimUploadDialog
-          trigger={(
-            <span className="contents">
-              <RibbonContentLargeButton
-                icon={World}
-                contentLabel="Upload"
-                contentSource="registered"
-                contentId="geobim-upload"
-                tooltip="Upload the model to geoBIM.app (3D Tiles), or replace the previous upload"
-                disabled={!hasModelsLoaded}
-                onClick={() => {}}
-              />
-            </span>
-          )}
+        {/* Publish to geoBIM.app or Cesium ion and set where the model lies, like the Revit/Rhino plugins (ifc.geobim.app, lib/geobim/). */}
+        <RibbonContentLargeButton
+          icon={World}
+          contentLabel={locale.startsWith('de') ? 'Hochladen' : 'Upload'}
+          contentSource="registered"
+          contentId="geobim-upload"
+          tooltip={locale.startsWith('de') ? 'Modell nach geoBIM.app oder Cesium ion hochladen' : 'Upload the model to geoBIM.app or Cesium ion'}
+          disabled={!hasModelsLoaded}
+          onClick={() => showGeoBimPublish('upload')}
+        />
+        <RibbonContentLargeButton
+          icon={SiteContext}
+          contentLabel={locale.startsWith('de') ? 'Lage' : 'Location'}
+          contentSource="registered"
+          contentId="geobim-location"
+          tooltip={locale.startsWith('de') ? 'Festlegen, wo das Modell liegt (Georeferenzierung)' : 'Set where the model lies (georeferencing)'}
+          disabled={!hasModelsLoaded}
+          onClick={() => showGeoBimPublish('location')}
         />
         {/* Review link with customer comments (ifc.geobim.app, lib/share/). */}
         {isReviewSharingConfigured() && (

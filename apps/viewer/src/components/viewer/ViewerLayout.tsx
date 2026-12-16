@@ -40,6 +40,7 @@ import {
 import { useModelUrlAutoload } from '@/hooks/useModelUrlAutoload';
 import { useReviewLinkAutoload } from '@/hooks/useReviewLinkAutoload';
 import { ShareReviewHost } from './review/ShareReviewHost';
+import { GeoBimPublishHost } from './geobim/GeoBimPublishHost';
 import { useProcessedModelAutoload } from '@/hooks/useProcessedModelAutoload';
 import { useArtifactDeepLink } from '@/hooks/useArtifactDeepLink';
 import { useViewerStore } from '@/store';
@@ -258,6 +259,7 @@ export function ViewerLayout() {
         <SearchModalHost />
         <TourHostLazy />
         <ShareReviewHost />
+        <GeoBimPublishHost />
         <FlowStartupPrompt />
         {/* Trigger-less: this instance exists so the entity context menu's
             "Export anonymized…" (which only sets `anonymizedExportRequested`,
