@@ -4,7 +4,7 @@ ifc.geobim.app wird **auf dem Server gebaut**: Apache liefert
 `/var/www/ifclite-fork/apps/viewer/dist` direkt aus. Vercel spielt keine Rolle.
 
 ```
-lokal ändern → Commit → git push (feat/cesium-ion-export)
+lokal ändern → Commit → git push (sync/upstream-2026-12)
   → ssh ifc-deploy deploy     → ifc.geobim.app
 ```
 
@@ -14,7 +14,7 @@ drei Befehle auslösen, keine Shell, keine Weiterleitungen:
 | Befehl | Wirkung |
 |---|---|
 | `ssh ifc-deploy status` | nur lesen: Commit, Branch, lokale Änderungen, Alter von `dist`, ob der Ion-Token gesetzt ist, und welcher Commit tatsächlich ausgeliefert wird (`dist/.build-commit`; nach `rollback` steht dort `ACHTUNG … Build ≠ HEAD`) |
-| `ssh ifc-deploy deploy` | `git fetch` + `merge --ff-only` von `origin/feat/cesium-ion-export`, `pnpm install`, WASM (`build:wasm`) und Workspace-Pakete neu bauen, Viewer nach `dist.next` bauen (alte Chunks ≤ 14 Tage bleiben für offene Tabs erhalten), dann Tausch mit `dist` (alter Stand bleibt als `dist.prev`) |
+| `ssh ifc-deploy deploy` | `git fetch` + `merge --ff-only` von `origin/sync/upstream-2026-12`, `pnpm install`, WASM (`build:wasm`) und Workspace-Pakete neu bauen, Viewer nach `dist.next` bauen (alte Chunks ≤ 14 Tage bleiben für offene Tabs erhalten), dann Tausch mit `dist` (alter Stand bleibt als `dist.prev`) |
 | `ssh ifc-deploy rollback` | `dist` und `dist.prev` zurücktauschen |
 
 Die Seite bleibt während des Builds erreichbar; getauscht wird erst danach.
@@ -41,7 +41,7 @@ rm /tmp/ifc-geobim-deploy /tmp/ifc-geobim-deploy-ssh
 /usr/local/bin/ifc-geobim-deploy status
 ```
 
-`status` muss Branch `feat/cesium-ion-export` und den Commit zeigen. Meldet es
+`status` muss Branch `sync/upstream-2026-12` und den Commit zeigen. Meldet es
 `node: command not found` o. ä.: `which node corepack` als root prüfen und den
 Pfad oben im Skript bei `PATH` ergänzen.
 
@@ -90,6 +90,33 @@ ssh ifc-deploy status      # Statuszeilen, KEIN Shell-Prompt
 ssh ifc-deploy whoami      # muss "Erlaubt: status | deploy | rollback" melden
 ssh ifc-deploy deploy      # erster echter Deploy
 ```
+
+## Branch wechseln (z. B. nach einem Upstream-Sync)
+
+Der Deploy zieht nur per `--ff-only` den Branch aus `BRANCH` im Skript. Ein neu
+aufgesetzter Branch ist kein Fast-Forward des alten, darum einmalig von Hand:
+
+```powershell
+# vom PC: Skript mit neuem BRANCH hochladen
+cd C:\Users\christof\Documents\git\ifc-geobim-sync\deploy\hetzner
+scp ifc-geobim-deploy root@168.119.232.12:/tmp/
+```
+
+```bash
+# auf dem Server als root
+install -o root -g root -m 755 /tmp/ifc-geobim-deploy /usr/local/bin/ifc-geobim-deploy && rm /tmp/ifc-geobim-deploy
+cd /var/www/ifclite-fork
+git checkout -- 'packages/wasm/pkg*/*.d.ts'   # nur generierte Dateien
+git status --short                            # muss jetzt leer sein, sonst erst ansehen
+git fetch origin sync/upstream-2026-12
+git checkout -B sync/upstream-2026-12 origin/sync/upstream-2026-12
+/usr/local/bin/ifc-geobim-deploy status       # Branch sync/upstream-2026-12
+```
+
+Danach vom PC `ssh ifc-deploy deploy`. Der erste Build dauert länger
+(`pnpm install` und WASM komplett neu). `.env.local`, `dist` und `dist.prev`
+bleiben beim Wechsel liegen; `rollback` bringt bei Bedarf den alten Stand zurück.
+Zurück auf den alten Branch geht genauso, mit `feat/cesium-ion-export`.
 
 ## Review-Links für Kunden (einmalig)
 
@@ -157,7 +184,7 @@ keine Kommentare mehr an.
 |---|---|
 | `Permission denied (publickey)` | Zeile fehlt/kaputt in `~deploy/.ssh/authorized_keys`, Rechte, `AllowUsers` |
 | `sudo: a password is required` | sudoers-Datei fehlt oder Aufruf weicht ab (`visudo -c`) |
-| `Not possible to fast-forward` | Branch wurde neu geschrieben (Rebase) oder auf dem Server liegt ein lokaler Commit — einmalig als root `git -C /var/www/ifclite-fork reset --hard origin/feat/cesium-ion-export`, nachdem geprüft ist, dass dort nichts Eigenes liegt |
+| `Not possible to fast-forward` | Branch wurde neu geschrieben (Rebase) oder auf dem Server liegt ein lokaler Commit — einmalig als root `git -C /var/www/ifclite-fork reset --hard origin/sync/upstream-2026-12`, nachdem geprüft ist, dass dort nichts Eigenes liegt |
 | `Lokale Änderungen … Abbruch` | jemand hat im Checkout Dateien geändert — erst ansehen, nicht überschreiben |
 | `dubious ownership` | Checkout gehört nicht root — Skript läuft als root, `git config --global --add safe.directory /var/www/ifclite-fork` |
 

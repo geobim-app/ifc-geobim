@@ -9,7 +9,7 @@
 set -euo pipefail
 
 REPO=/var/www/ifclite-fork
-BRANCH=feat/cesium-ion-export
+BRANCH=sync/upstream-2026-12
 VIEWER="$REPO/apps/viewer"
 LOCK=/run/lock/ifc-geobim-deploy.lock
 
@@ -69,9 +69,9 @@ fi
 
 # --- deploy ---
 [ "$(git branch --show-current)" = "$BRANCH" ] || { echo "Checkout steht nicht auf $BRANCH — Abbruch" >&2; exit 1; }
-# build:wasm erzeugt diese versionierte Datei neu; Abweichungen daraus sind kein
-# Eingriff von Hand und dürfen den nächsten Deploy nicht blockieren.
-git checkout -- packages/wasm/pkg/ifc-lite.d.ts
+# build:wasm erzeugt die versionierten packages/wasm/pkg*/*.d.ts neu; Abweichungen
+# daraus sind kein Eingriff von Hand und dürfen den nächsten Deploy nicht blockieren.
+git ls-files -m -- 'packages/wasm/pkg*/*.d.ts' | xargs -r git checkout --
 if ! git diff --quiet || ! git diff --cached --quiet; then
   echo "Lokale Änderungen in $REPO — Abbruch" >&2
   git status --short >&2
