@@ -93,30 +93,13 @@ ssh ifc-deploy deploy      # erster echter Deploy
 
 ## Branch wechseln (z. B. nach einem Upstream-Sync)
 
-Der Deploy zieht nur per `--ff-only` den Branch aus `BRANCH` im Skript. Ein neu
-aufgesetzter Branch ist kein Fast-Forward des alten, darum einmalig von Hand:
-
-```powershell
-# vom PC: Skript mit neuem BRANCH hochladen
-cd C:\Users\christof\Documents\git\ifc-geobim-sync\deploy\hetzner
-scp ifc-geobim-deploy root@168.119.232.12:/tmp/
-```
-
-```bash
-# auf dem Server als root
-install -o root -g root -m 755 /tmp/ifc-geobim-deploy /usr/local/bin/ifc-geobim-deploy && rm /tmp/ifc-geobim-deploy
-cd /var/www/ifclite-fork
-git checkout -- 'packages/wasm/pkg*/*.d.ts'   # nur generierte Dateien
-git status --short                            # muss jetzt leer sein, sonst erst ansehen
-git fetch origin sync/upstream-2026-12
-git checkout -B sync/upstream-2026-12 origin/sync/upstream-2026-12
-/usr/local/bin/ifc-geobim-deploy status       # Branch sync/upstream-2026-12
-```
-
-Danach vom PC `ssh ifc-deploy deploy`. Der erste Build dauert länger
-(`pnpm install` und WASM komplett neu). `.env.local`, `dist` und `dist.prev`
-bleiben beim Wechsel liegen; `rollback` bringt bei Bedarf den alten Stand zurück.
-Zurück auf den alten Branch geht genauso, mit `feat/cesium-ion-export`.
+`BRANCH` im Skript umstellen, committen, pushen, das Skript wie unter
+„Einrichtung“ 1–2 neu installieren, dann `ssh ifc-deploy deploy`. Steht der
+Checkout sauber auf einem anderen Branch, setzt der Deploy ihn auf
+`origin/$BRANCH` (`git checkout -B`), statt per `--ff-only` zu ziehen. Der
+erste Build danach dauert länger (`pnpm install` und WASM komplett neu).
+`.env.local`, `dist` und `dist.prev` bleiben liegen; `rollback` bringt den
+zuletzt ausgelieferten Stand zurück.
 
 ## Review-Links für Kunden (einmalig)
 
