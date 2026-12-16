@@ -29,11 +29,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useViewerStore } from '@/store';
-import { exportModelStep } from '@/lib/export/model-step-export';
-import { mapStepSchema } from '@/lib/export/artifact-naming';
-
-/** The review link loads STEP IFC; IFC5 (IFCX) models are not offered. */
-const isStepSchema = (schemaVersion: string | undefined) => schemaVersion !== 'IFC5';
+import { isStepSchema, modelIfcBytes } from '@/lib/share/model-bytes';
 import { getFirebase, isReviewSharingConfigured, SHARE_COMMENTS_COLLECTION } from '@/lib/share/firebase';
 import { createShare, listShares, revokeShare, uploadModel, type ShareInfo } from '@/lib/share/share-api';
 import { currentCamera } from '@/lib/share/share-session';
@@ -47,35 +43,6 @@ async function idToken(): Promise<string> {
   const user = auth.currentUser;
   if (!user) throw new Error('Not signed in');
   return user.getIdToken();
-}
-
-/** Bytes to upload: the file as opened (exact), else a re-serialization. */
-async function modelBytes(modelId: string): Promise<{ bytes: Uint8Array; name: string }> {
-  const state = useViewerStore.getState();
-  const model = state.models.get(modelId);
-  if (!model?.ifcDataStore) throw new Error('Model not loaded');
-  if (model.sourceFile) {
-    return { bytes: new Uint8Array(await model.sourceFile.arrayBuffer()), name: model.sourceFile.name || model.name };
-  }
-  // Same re-serialization as the Cesium ion upload (CesiumIonExportDialog).
-  const result = await exportModelStep({
-    modelId,
-    dataStore: model.ifcDataStore,
-    mutationView: state.getMutationView(modelId) ?? undefined,
-    options: {
-      schema: mapStepSchema(model.ifcDataStore.schemaVersion ?? ''),
-      includeGeometry: true, applyMutations: true, visibleOnly: false,
-      georefMutations: state.georefMutations.get(modelId) ?? undefined,
-      application: 'ifc.geoBIM.app', description: 'Shared from ifc.geoBIM.app for review',
-    },
-    scheduleState: {
-      scheduleData: state.scheduleData, scheduleIsEdited: state.scheduleIsEdited,
-      scheduleSourceModelId: state.scheduleSourceModelId, loadedModelCount: state.models.size,
-    },
-  });
-  const bytes = typeof result.content === 'string' ? new TextEncoder().encode(result.content) : result.content;
-  const name = /\.ifc$/i.test(model.name) ? model.name : `${model.name}.ifc`;
-  return { bytes, name };
 }
 
 async function mirrorLinkState(share: ShareInfo): Promise<void> {
@@ -176,7 +143,9 @@ export function ReviewShareDialog({ trigger }: ReviewShareDialogProps) {
       const uploaded: { id: string; name: string }[] = [];
       for (const m of shareable) {
         setBusy(`Preparing ${m.name}…`);
-        const { bytes, name } = await modelBytes(m.id);
+        const { bytes, name } = await modelIfcBytes(m.id, {
+          application: 'ifc.geoBIM.app', description: 'Shared from ifc.geoBIM.app for review', includeEdits: false,
+        });
         const id = await uploadModel(token, bytes, name, (f) => setBusy(`Uploading ${name}… ${Math.round(f * 100)}%`));
         uploaded.push({ id, name });
       }

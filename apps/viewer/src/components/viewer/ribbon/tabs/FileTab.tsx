@@ -10,7 +10,7 @@
 
 import { isFeatureEnabled } from '@/lib/features';
 import React from 'react';
-import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition } from '@/icons';
+import { AddFile, CloudSources, Help, Learn, Loading, ModelTags, OpenFederationSetup, OpenFile, SaveFederationSetup, Refresh, Share, CollabsRoom, Reposition, World } from '@/icons';
 import { useViewerStore } from '@/store';
 import { hasUnboundedStreamingModel, UNBOUNDED_FEDERATION_REASON } from '@/store/unboundedStreaming';
 import { useIfc } from '@/hooks/useIfc';
@@ -22,6 +22,7 @@ import { surfaceCommand } from '../../surface-command-registry';
 import { RibbonExportGroup } from './RibbonExportGroup';
 import { RIBBON_EXPORT_ICONS } from './ribbon-export-icons';
 import { ReviewShareDialog } from '../../review/ReviewShareDialog';
+import { GeoBimUploadDialog } from '../../geobim/GeoBimUploadDialog';
 import { isReviewSharingConfigured } from '@/lib/share/firebase';
 import {
   RibbonGroup,
@@ -127,29 +128,43 @@ export function FileTab({
         </>
       )}
 
-      {isReviewSharingConfigured() && (
-        <>
-          <RibbonGroupDivider />
-          <RibbonGroup label="Review">
-            {/* Review link with customer comments (ifc.geobim.app, lib/share/). */}
-            <ReviewShareDialog
-              trigger={(
-                <span className="contents">
-                  <RibbonContentLargeButton
-                    icon={Share}
-                    contentLabel="Review link"
-                    contentSource="registered"
-                    contentId="geobim-review-link"
-                    tooltip="Share the model with a customer for comments"
-                    disabled={!hasModelsLoaded}
-                    onClick={() => {}}
-                  />
-                </span>
-              )}
-            />
-          </RibbonGroup>
-        </>
-      )}
+      <RibbonGroupDivider />
+      <RibbonGroup label="geoBIM.app">
+        {/* Upload like the Rhino/Revit plugins (ifc.geobim.app, lib/geobim/). */}
+        <GeoBimUploadDialog
+          trigger={(
+            <span className="contents">
+              <RibbonContentLargeButton
+                icon={World}
+                contentLabel="Upload"
+                contentSource="registered"
+                contentId="geobim-upload"
+                tooltip="Upload the model to geoBIM.app (3D Tiles), or replace the previous upload"
+                disabled={!hasModelsLoaded}
+                onClick={() => {}}
+              />
+            </span>
+          )}
+        />
+        {/* Review link with customer comments (ifc.geobim.app, lib/share/). */}
+        {isReviewSharingConfigured() && (
+          <ReviewShareDialog
+            trigger={(
+              <span className="contents">
+                <RibbonContentLargeButton
+                  icon={Share}
+                  contentLabel="Review link"
+                  contentSource="registered"
+                  contentId="geobim-review-link"
+                  tooltip="Share the model with a customer for comments"
+                  disabled={!hasModelsLoaded}
+                  onClick={() => {}}
+                />
+              </span>
+            )}
+          />
+        )}
+      </RibbonGroup>
 
       {collabEnabled && (
         <>
